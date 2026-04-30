@@ -1,0 +1,1805 @@
+{
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "d46323bd-3046-423b-915a-a95efd582204",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -26496,
+        1504
+      ]
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1nHMzxNx2Opz3Yz1RUgMX9z6aQfaZTX1lrO9dYbwwEIM",
+          "mode": "list",
+          "cachedResultName": "Email Automation",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1nHMzxNx2Opz3Yz1RUgMX9z6aQfaZTX1lrO9dYbwwEIM/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Config",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1nHMzxNx2Opz3Yz1RUgMX9z6aQfaZTX1lrO9dYbwwEIM/edit#gid=0"
+        },
+        "options": {}
+      },
+      "id": "e202bde5-e32a-4787-b371-d3253d27740c",
+      "name": "Read Config",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4,
+      "position": [
+        -26288,
+        1504
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "4DTtZYWAJvLIGYty",
+          "name": "Google Sheets OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "id": "check-key",
+              "leftValue": "={{ $json.Key }}",
+              "rightValue": "workflow_status",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "check-active",
+              "leftValue": "={{ $json.Value.toString() }}",
+              "rightValue": "Active",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "c7e1cae1-859b-49f8-87e9-2c844ea750f8",
+      "name": "Check Workflow Status",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        -26064,
+        1504
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "06fdfc32-ac12-4918-bbe0-f972b218f988",
+      "name": "Workflow Paused",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        -25808,
+        1712
+      ]
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1nHMzxNx2Opz3Yz1RUgMX9z6aQfaZTX1lrO9dYbwwEIM",
+          "mode": "list",
+          "cachedResultName": "Email Automation",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1nHMzxNx2Opz3Yz1RUgMX9z6aQfaZTX1lrO9dYbwwEIM/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1831951408,
+          "mode": "list",
+          "cachedResultName": "Sources",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1nHMzxNx2Opz3Yz1RUgMX9z6aQfaZTX1lrO9dYbwwEIM/edit#gid=1831951408"
+        },
+        "options": {}
+      },
+      "id": "7a41ab18-b6c1-4ed2-9b2d-021e2a2ea4a7",
+      "name": "Read Sources",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4,
+      "position": [
+        -25824,
+        1488
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "4DTtZYWAJvLIGYty",
+          "name": "Google Sheets OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "cfea99aa-3596-47ce-8551-c022f8347e4b",
+      "name": "Split URLs",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        -25616,
+        1488
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.URL }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "User-Agent",
+              "value": "Mozilla/5.0 (compatible; n8n-bot/1.0)"
+            }
+          ]
+        },
+        "options": {
+          "redirect": {
+            "redirect": {
+              "maxRedirects": 5
+            }
+          },
+          "response": {
+            "response": {
+              "neverError": true,
+              "responseFormat": "text"
+            }
+          },
+          "timeout": 60000
+        }
+      },
+      "id": "aaecc053-0ea8-48bd-8793-061c1786b0b5",
+      "name": "Fetch Webpage",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -25392,
+        1472
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\nconst results = [];\nfor (const item of items) {\n  const html = item.json.data || item.json.body || '';\n  const sourceUrl = $('Split URLs').first().json.URL || '';\n  const emailRegex = /[a-zA-Z0-9._%+\\-]+@[a-zA-Z0-9.\\-]+\\.[a-zA-Z]{2,}/g;\n  const rawEmails = html.match(emailRegex) || [];\n  const blacklist = ['example.com','yourdomain.com','sentry.io','wix.com','w3.org','schema.org','google.com','amazonaws.com','cloudflare.com','jquery.com'];\n  const filtered = rawEmails.filter(email => {\n    const domain = email.split('@')[1] || '';\n    return !blacklist.some(b => domain.includes(b));\n  });\n  const unique = [...new Set(filtered.map(e => e.toLowerCase()))];\n  for (const email of unique) {\n    results.push({ json: { Contact_Email: email, Source_URL: sourceUrl, Status: 'New' } });\n  }\n}\nreturn results.length > 0 ? results : [{ json: { skipped: true } }];"
+      },
+      "id": "54f466f2-9d27-43cb-9af0-d74c068f2065",
+      "name": "Extract Emails",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -25152,
+        1456
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "id": "check-skipped",
+              "leftValue": "={{ $json.skipped }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "14575695-e28d-4736-8f0e-15864a1847a7",
+      "name": "Has Valid Email?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        -24960,
+        1456
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1nHMzxNx2Opz3Yz1RUgMX9z6aQfaZTX1lrO9dYbwwEIM",
+          "mode": "list",
+          "cachedResultName": "Email Automation",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1nHMzxNx2Opz3Yz1RUgMX9z6aQfaZTX1lrO9dYbwwEIM/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 43195592,
+          "mode": "list",
+          "cachedResultName": "Contacts",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1nHMzxNx2Opz3Yz1RUgMX9z6aQfaZTX1lrO9dYbwwEIM/edit#gid=43195592"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Contact_Email": "={{ $json.Contact_Email }}",
+            "Source_URL": "={{ $json.Source_URL }}",
+            "Status": "New",
+            "Email1_Sent": "",
+            "Email2_Sent": "",
+            "Email3_Sent": ""
+          },
+          "matchingColumns": [
+            "Contact_Email"
+          ],
+          "schema": [
+            {
+              "id": "Contact_Email",
+              "displayName": "Contact_Email",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Source_URL",
+              "displayName": "Source_URL",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "Email1_Sent",
+              "displayName": "Email1_Sent",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "Email2_Sent",
+              "displayName": "Email2_Sent",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "Email3_Sent",
+              "displayName": "Email3_Sent",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "515c248f-8676-4421-870b-9058fca83988",
+      "name": "Write to Contacts",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4,
+      "position": [
+        -24736,
+        1472
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "4DTtZYWAJvLIGYty",
+          "name": "Google Sheets OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1nHMzxNx2Opz3Yz1RUgMX9z6aQfaZTX1lrO9dYbwwEIM",
+          "mode": "list",
+          "cachedResultName": "Email Automation",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1nHMzxNx2Opz3Yz1RUgMX9z6aQfaZTX1lrO9dYbwwEIM/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 43195592,
+          "mode": "list",
+          "cachedResultName": "Contacts",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1nHMzxNx2Opz3Yz1RUgMX9z6aQfaZTX1lrO9dYbwwEIM/edit#gid=43195592"
+        },
+        "options": {}
+      },
+      "id": "406f6266-53ae-4e12-b436-b4a7b5ae32a7",
+      "name": "Read New Contacts",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4,
+      "executeOnce": true,
+      "position": [
+        -24528,
+        1472
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "4DTtZYWAJvLIGYty",
+          "name": "Google Sheets OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "id": "filter-new",
+              "leftValue": "={{ $json.Status }}",
+              "rightValue": "New",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "ed54a86f-d4f2-4ecf-aabb-b8ce0b1fe089",
+      "name": "Filter New Only",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        -24304,
+        1472
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const configItems = $('Read Config').all();\nconst config = {};\nfor (const item of configItems) {\n  if (item.json.Key) config[item.json.Key] = item.json.Value;\n}\nconst now = new Date();\nconst hour = now.getUTCHours();\nconst quietStart = parseInt(config.quiet_hours_start || 22);\nconst quietEnd = parseInt(config.quiet_hours_end || 8);\nconst inQuietHours = quietStart > quietEnd ? (hour >= quietStart || hour < quietEnd) : (hour >= quietStart && hour < quietEnd);\nconst body1 = (config.body_1 || '').replace(/{{sender_name}}/g, config.sender_name || '');\nconst subject1 = (config.subject_1 || '').replace(/{{sender_name}}/g, config.sender_name || '');\nconst contacts = $input.all();\nreturn contacts.map(contact => ({ json: { ...contact.json, config, subject_1: subject1, body_1: body1, subject_2: config.subject_2 || 'Following up', body_2: config.body_2 || 'Just following up on my previous email...', subject_3: config.subject_3 || 'Last touch', body_3: config.body_3 || \"I'll leave it here, but happy to connect anytime.\", delay_hours: config.delay_hours || 24, sender_name: config.sender_name || '', sender_email: config.sender_email || '', stop_words: (config.stop_words || 'unsubscribe,remove me,stop').split(','), inQuietHours } }));"
+      },
+      "id": "04150bbf-dd2d-4054-963c-686a8b43414e",
+      "name": "Prepare Email Data",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -24064,
+        1456
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.Contact_Email }}",
+        "subject": "={{ $json.subject_1 }}",
+        "emailType": "text",
+        "message": "={{ $json.body_1 }}",
+        "options": {
+          "senderName": "={{ $json.sender_name }}"
+        }
+      },
+      "id": "bd38d2c7-bd5c-40ec-9c61-21719a8b86a0",
+      "name": "Send Email 1",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        -23872,
+        1456
+      ],
+      "webhookId": "e8088970-cc9c-4bb1-a1f6-6555631eab63",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "ZVjVq4CfKw64UvZJ",
+          "name": "Gmail OAuth2 API"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1nHMzxNx2Opz3Yz1RUgMX9z6aQfaZTX1lrO9dYbwwEIM",
+          "mode": "list",
+          "cachedResultName": "Email Automation",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1nHMzxNx2Opz3Yz1RUgMX9z6aQfaZTX1lrO9dYbwwEIM/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 24564175,
+          "mode": "list",
+          "cachedResultName": "Logs",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1nHMzxNx2Opz3Yz1RUgMX9z6aQfaZTX1lrO9dYbwwEIM/edit#gid=24564175"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Timestamp": "={{ new Date().toISOString() }}",
+            "Contact_Email": "={{ $('Filter New Only').first().json.Contact_Email }}",
+            "Email_Number": "1",
+            "Message_ID": "={{ $json.id || 'N/A' }}",
+            "Status": "Sent",
+            "Notes": "Email 1 sent successfully"
+          },
+          "schema": [
+            {
+              "id": "Timestamp",
+              "displayName": "Timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "Contact_Email",
+              "displayName": "Contact_Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "Email_Number",
+              "displayName": "Email_Number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "Message_ID",
+              "displayName": "Message_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "Notes",
+              "displayName": "Notes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "841dfad0-17c8-478e-a177-a3846a055c03",
+      "name": "Log Email 1",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4,
+      "position": [
+        -23648,
+        1360
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "4DTtZYWAJvLIGYty",
+          "name": "Google Sheets OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1nHMzxNx2Opz3Yz1RUgMX9z6aQfaZTX1lrO9dYbwwEIM",
+          "mode": "list",
+          "cachedResultName": "Email Automation",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1nHMzxNx2Opz3Yz1RUgMX9z6aQfaZTX1lrO9dYbwwEIM/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 43195592,
+          "mode": "list",
+          "cachedResultName": "Contacts",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1nHMzxNx2Opz3Yz1RUgMX9z6aQfaZTX1lrO9dYbwwEIM/edit#gid=43195592"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Contact_Email": "={{ $('Filter New Only').first().json.Contact_Email }}",
+            "Status": "Email1_Sent",
+            "Email1_Sent": "={{ new Date().toISOString() }}"
+          },
+          "matchingColumns": [
+            "Contact_Email"
+          ],
+          "schema": [
+            {
+              "id": "Contact_Email",
+              "displayName": "Contact_Email",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "Email1_Sent",
+              "displayName": "Email1_Sent",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "47d8410e-690a-435b-963e-a487764e9620",
+      "name": "Update Email1 Sent",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4,
+      "position": [
+        -23424,
+        1360
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "4DTtZYWAJvLIGYty",
+          "name": "Google Sheets OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "amount": "={{ $('Prepare Email Data').first().json.delay_hours }}"
+      },
+      "id": "4d6ae616-1699-4e4f-b140-2536fd345b51",
+      "name": "Wait After Email 1",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        -23200,
+        1392
+      ],
+      "webhookId": "wait-webhook-1"
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "limit": 5,
+        "filters": {
+          "q": "={{ 'in:inbox from:' + $('Filter New Only').first().json.Contact_Email }}"
+        }
+      },
+      "id": "f4a7199e-da22-4a57-a9e3-37f8b258ddbd",
+      "name": "Check Reply After Email 1",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "alwaysOutputData": true,
+      "position": [
+        -22976,
+        1392
+      ],
+      "webhookId": "d36cb695-9af7-48b3-b7a1-866b80ec87f8",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "ZVjVq4CfKw64UvZJ",
+          "name": "Gmail OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const messages = $input.all();\nconst stopWords = $('Prepare Email Data').first().json.stop_words || ['unsubscribe','remove me','stop'];\nlet replyFound = false;\nlet unsubscribeFound = false;\nfor (const msg of messages) {\n  const snippet = (msg.json.snippet || '').toLowerCase();\n  const headers = msg.json.payload?.headers || [];\n  const subject = (headers.find(h => h.name === 'Subject')?.value || '').toLowerCase();\n  if (subject.startsWith('re:')) replyFound = true;\n  for (const word of stopWords) {\n    if (snippet.includes(word.toLowerCase().trim())) unsubscribeFound = true;\n  }\n}\nreturn [{ json: { replyFound, unsubscribeFound, shouldStop: replyFound || unsubscribeFound, contact_email: $('Filter New Only').first().json.Contact_Email } }];"
+      },
+      "id": "00f9d414-6b95-46f3-ba65-85670eed7662",
+      "name": "Analyze Reply 1",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -22768,
+        1392
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "id": "check-reply-1",
+              "leftValue": "={{ $json.shouldStop }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "08ad54b0-ecc5-40f9-8dcc-cbe829bd60f8",
+      "name": "Reply or Unsubscribe?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        -22544,
+        1392
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1nHMzxNx2Opz3Yz1RUgMX9z6aQfaZTX1lrO9dYbwwEIM",
+          "mode": "list",
+          "cachedResultName": "Email Automation",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1nHMzxNx2Opz3Yz1RUgMX9z6aQfaZTX1lrO9dYbwwEIM/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 43195592,
+          "mode": "list",
+          "cachedResultName": "Contacts",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1nHMzxNx2Opz3Yz1RUgMX9z6aQfaZTX1lrO9dYbwwEIM/edit#gid=43195592"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Contact_Email": "={{ $json.contact_email }}",
+            "Status": "Replied"
+          },
+          "matchingColumns": [
+            "Contact_Email"
+          ],
+          "schema": [
+            {
+              "id": "Contact_Email",
+              "displayName": "Contact_Email",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "fe1ed6a4-95ab-4176-aae1-60cea060aeb1",
+      "name": "Mark as Replied",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4,
+      "position": [
+        -22320,
+        1264
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "4DTtZYWAJvLIGYty",
+          "name": "Google Sheets OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Filter New Only').first().json.Contact_Email }}",
+        "subject": "={{ $('Prepare Email Data').first().json.subject_2 }}",
+        "emailType": "text",
+        "message": "={{ $('Prepare Email Data').first().json.body_2 }}",
+        "options": {
+          "senderName": "={{ $('Prepare Email Data').first().json.sender_name }}"
+        }
+      },
+      "id": "e9553658-ce50-4a4b-8522-2c4a80d4c441",
+      "name": "Send Email 2",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        -22320,
+        1504
+      ],
+      "webhookId": "b974dfe2-5f21-448a-83bf-a1ac369f99c0",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "ZVjVq4CfKw64UvZJ",
+          "name": "Gmail OAuth2 API"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1nHMzxNx2Opz3Yz1RUgMX9z6aQfaZTX1lrO9dYbwwEIM",
+          "mode": "list",
+          "cachedResultName": "Email Automation",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1nHMzxNx2Opz3Yz1RUgMX9z6aQfaZTX1lrO9dYbwwEIM/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 24564175,
+          "mode": "list",
+          "cachedResultName": "Logs",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1nHMzxNx2Opz3Yz1RUgMX9z6aQfaZTX1lrO9dYbwwEIM/edit#gid=24564175"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Timestamp": "={{ new Date().toISOString() }}",
+            "Contact_Email": "={{ $('Filter New Only').first().json.Contact_Email }}",
+            "Email_Number": "2",
+            "Message_ID": "={{ $json.id || 'N/A' }}",
+            "Status": "Sent",
+            "Notes": "Email 2 sent successfully"
+          },
+          "schema": [
+            {
+              "id": "Timestamp",
+              "displayName": "Timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "Contact_Email",
+              "displayName": "Contact_Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "Email_Number",
+              "displayName": "Email_Number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "Message_ID",
+              "displayName": "Message_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "Notes",
+              "displayName": "Notes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "e660c739-8df2-4a8f-b723-06033cfc50e2",
+      "name": "Log Email 2",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4,
+      "position": [
+        -22096,
+        1504
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "4DTtZYWAJvLIGYty",
+          "name": "Google Sheets OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1nHMzxNx2Opz3Yz1RUgMX9z6aQfaZTX1lrO9dYbwwEIM",
+          "mode": "list",
+          "cachedResultName": "Email Automation",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1nHMzxNx2Opz3Yz1RUgMX9z6aQfaZTX1lrO9dYbwwEIM/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 43195592,
+          "mode": "list",
+          "cachedResultName": "Contacts",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1nHMzxNx2Opz3Yz1RUgMX9z6aQfaZTX1lrO9dYbwwEIM/edit#gid=43195592"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Contact_Email": "={{ $('Filter New Only').first().json.Contact_Email }}",
+            "Email2_Sent": "={{ new Date().toISOString() }}"
+          },
+          "matchingColumns": [
+            "Contact_Email"
+          ],
+          "schema": [
+            {
+              "id": "Contact_Email",
+              "displayName": "Contact_Email",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Email2_Sent",
+              "displayName": "Email2_Sent",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "295509ae-5a04-413a-8555-d4265ee75ca8",
+      "name": "Update Email2 Sent",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4,
+      "position": [
+        -21872,
+        1504
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "4DTtZYWAJvLIGYty",
+          "name": "Google Sheets OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "amount": "={{ $('Prepare Email Data').first().json.delay_hours }}"
+      },
+      "id": "09415833-1145-428d-8502-ac9df3475860",
+      "name": "Wait After Email 2",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        -21648,
+        1504
+      ],
+      "webhookId": "wait-webhook-2"
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "limit": 5,
+        "filters": {
+          "q": "={{ 'in:inbox from:' + $('Filter New Only').first().json.Contact_Email }}"
+        }
+      },
+      "id": "16e45289-4d97-4235-b091-15b76695e536",
+      "name": "Check Reply After Email 2",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "alwaysOutputData": true,
+      "position": [
+        -21440,
+        1504
+      ],
+      "webhookId": "45716890-1b8c-4762-9b9d-cc99372452ea",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "ZVjVq4CfKw64UvZJ",
+          "name": "Gmail OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const messages = $input.all();\nconst stopWords = $('Prepare Email Data').first().json.stop_words || ['unsubscribe','remove me','stop'];\nlet replyFound = false;\nlet unsubscribeFound = false;\nfor (const msg of messages) {\n  const snippet = (msg.json.snippet || '').toLowerCase();\n  const headers = msg.json.payload?.headers || [];\n  const subject = (headers.find(h => h.name === 'Subject')?.value || '').toLowerCase();\n  if (subject.startsWith('re:')) replyFound = true;\n  for (const word of stopWords) {\n    if (snippet.includes(word.toLowerCase().trim())) unsubscribeFound = true;\n  }\n}\nreturn [{ json: { replyFound, unsubscribeFound, shouldStop: replyFound || unsubscribeFound, contact_email: $('Filter New Only').first().json.Contact_Email } }];"
+      },
+      "id": "564b77e2-483d-4513-a2d8-32334be9f07c",
+      "name": "Analyze Reply 2",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -21216,
+        1504
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "id": "check-reply-2",
+              "leftValue": "={{ $json.shouldStop }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "f25999cb-fff9-4191-935d-90d745215c80",
+      "name": "Reply After Email 2?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        -20992,
+        1504
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1nHMzxNx2Opz3Yz1RUgMX9z6aQfaZTX1lrO9dYbwwEIM",
+          "mode": "list",
+          "cachedResultName": "Email Automation",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1nHMzxNx2Opz3Yz1RUgMX9z6aQfaZTX1lrO9dYbwwEIM/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 43195592,
+          "mode": "list",
+          "cachedResultName": "Contacts",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1nHMzxNx2Opz3Yz1RUgMX9z6aQfaZTX1lrO9dYbwwEIM/edit#gid=43195592"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Contact_Email": "={{ $json.contact_email }}",
+            "Status": "Replied"
+          },
+          "matchingColumns": [
+            "Contact_Email"
+          ],
+          "schema": [
+            {
+              "id": "Contact_Email",
+              "displayName": "Contact_Email",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "afd298c6-c0eb-4bed-a345-1b9408ea96c0",
+      "name": "Mark Replied After Email 2",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4,
+      "position": [
+        -20768,
+        1392
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "4DTtZYWAJvLIGYty",
+          "name": "Google Sheets OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Filter New Only').first().json.Contact_Email }}",
+        "subject": "={{ $('Prepare Email Data').first().json.subject_3 }}",
+        "emailType": "text",
+        "message": "={{ $('Prepare Email Data').first().json.body_3 }}",
+        "options": {
+          "senderName": "={{ $('Prepare Email Data').first().json.sender_name }}"
+        }
+      },
+      "id": "5b8041b6-f69c-4b33-900a-11f868246419",
+      "name": "Send Email 3",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        -20768,
+        1632
+      ],
+      "webhookId": "8e90bfce-b0df-4847-a0cd-ad657f9f308d",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "ZVjVq4CfKw64UvZJ",
+          "name": "Gmail OAuth2 API"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1nHMzxNx2Opz3Yz1RUgMX9z6aQfaZTX1lrO9dYbwwEIM",
+          "mode": "list",
+          "cachedResultName": "Email Automation",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1nHMzxNx2Opz3Yz1RUgMX9z6aQfaZTX1lrO9dYbwwEIM/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 24564175,
+          "mode": "list",
+          "cachedResultName": "Logs",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1nHMzxNx2Opz3Yz1RUgMX9z6aQfaZTX1lrO9dYbwwEIM/edit#gid=24564175"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Timestamp": "={{ new Date().toISOString() }}",
+            "Contact_Email": "={{ $('Filter New Only').first().json.Contact_Email }}",
+            "Email_Number": "3",
+            "Message_ID": "={{ $json.id || 'N/A' }}",
+            "Status": "Sent",
+            "Notes": "Email 3 sent - sequence complete"
+          },
+          "schema": [
+            {
+              "id": "Timestamp",
+              "displayName": "Timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "Contact_Email",
+              "displayName": "Contact_Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "Email_Number",
+              "displayName": "Email_Number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "Message_ID",
+              "displayName": "Message_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "Notes",
+              "displayName": "Notes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "79cb41c3-0ad3-4558-a3b7-89f33d670f42",
+      "name": "Log Email 3",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4,
+      "position": [
+        -20560,
+        1632
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "4DTtZYWAJvLIGYty",
+          "name": "Google Sheets OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1nHMzxNx2Opz3Yz1RUgMX9z6aQfaZTX1lrO9dYbwwEIM",
+          "mode": "list",
+          "cachedResultName": "Email Automation",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1nHMzxNx2Opz3Yz1RUgMX9z6aQfaZTX1lrO9dYbwwEIM/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 43195592,
+          "mode": "list",
+          "cachedResultName": "Contacts",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1nHMzxNx2Opz3Yz1RUgMX9z6aQfaZTX1lrO9dYbwwEIM/edit#gid=43195592"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Contact_Email": "={{ $('Filter New Only').first().json.Contact_Email }}",
+            "Status": "Completed",
+            "Email3_Sent": "={{ new Date().toISOString() }}"
+          },
+          "matchingColumns": [
+            "Contact_Email"
+          ],
+          "schema": [
+            {
+              "id": "Contact_Email",
+              "displayName": "Contact_Email",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "Email3_Sent",
+              "displayName": "Email3_Sent",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "98790f12-a7a7-41af-ab1f-f48b6b09d030",
+      "name": "Mark Completed",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4,
+      "position": [
+        -20336,
+        1632
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "4DTtZYWAJvLIGYty",
+          "name": "Google Sheets OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const attempt = $input.first().json.attempt || 1;\nconst maxAttempts = 3;\nconst error = $input.first().json.error?.message || 'Unknown error';\nconst contactEmail = $input.first().json.Contact_Email || 'unknown';\nif (attempt < maxAttempts) {\n  return [{ json: { ...$input.first().json, attempt: attempt + 1, retrying: true } }];\n}\nreturn [{ json: { Contact_Email: contactEmail, status: 'Failed', notes: 'Max retries (' + maxAttempts + ') reached. Error: ' + error, attempt } }];"
+      },
+      "id": "98377fbe-e2cf-48a6-a24e-440ef6f211ef",
+      "name": "Error Handler",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -23632,
+        1568
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1nHMzxNx2Opz3Yz1RUgMX9z6aQfaZTX1lrO9dYbwwEIM",
+          "mode": "list",
+          "cachedResultName": "Email Automation",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1nHMzxNx2Opz3Yz1RUgMX9z6aQfaZTX1lrO9dYbwwEIM/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 24564175,
+          "mode": "list",
+          "cachedResultName": "Logs",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1nHMzxNx2Opz3Yz1RUgMX9z6aQfaZTX1lrO9dYbwwEIM/edit#gid=24564175"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Timestamp": "={{ new Date().toISOString() }}",
+            "Contact_Email": "={{ $json.Contact_Email }}",
+            "Email_Number": "1",
+            "Message_ID": "N/A",
+            "Status": "Failed",
+            "Notes": "={{ $json.notes }}"
+          },
+          "schema": [
+            {
+              "id": "Timestamp",
+              "displayName": "Timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "Contact_Email",
+              "displayName": "Contact_Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "Email_Number",
+              "displayName": "Email_Number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "Message_ID",
+              "displayName": "Message_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "Notes",
+              "displayName": "Notes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "44abaff6-7579-49cf-9f8f-d498839c93b4",
+      "name": "Log Error",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4,
+      "position": [
+        -23424,
+        1568
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "4DTtZYWAJvLIGYty",
+          "name": "Google Sheets OAuth2 API"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Read Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Config": {
+      "main": [
+        [
+          {
+            "node": "Check Workflow Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Workflow Status": {
+      "main": [
+        [
+          {
+            "node": "Read Sources",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Workflow Paused",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Sources": {
+      "main": [
+        [
+          {
+            "node": "Split URLs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split URLs": {
+      "main": [
+        [
+          {
+            "node": "Fetch Webpage",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Split URLs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Webpage": {
+      "main": [
+        [
+          {
+            "node": "Extract Emails",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Error Handler",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Emails": {
+      "main": [
+        [
+          {
+            "node": "Has Valid Email?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has Valid Email?": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Write to Contacts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Write to Contacts": {
+      "main": [
+        [
+          {
+            "node": "Read New Contacts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read New Contacts": {
+      "main": [
+        [
+          {
+            "node": "Filter New Only",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter New Only": {
+      "main": [
+        [
+          {
+            "node": "Prepare Email Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Email Data": {
+      "main": [
+        [
+          {
+            "node": "Send Email 1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Email 1": {
+      "main": [
+        [
+          {
+            "node": "Log Email 1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Error Handler",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Email 1": {
+      "main": [
+        [
+          {
+            "node": "Update Email1 Sent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Email1 Sent": {
+      "main": [
+        [
+          {
+            "node": "Wait After Email 1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait After Email 1": {
+      "main": [
+        [
+          {
+            "node": "Check Reply After Email 1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Reply After Email 1": {
+      "main": [
+        [
+          {
+            "node": "Analyze Reply 1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Analyze Reply 1": {
+      "main": [
+        [
+          {
+            "node": "Reply or Unsubscribe?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reply or Unsubscribe?": {
+      "main": [
+        [
+          {
+            "node": "Mark as Replied",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send Email 2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Email 2": {
+      "main": [
+        [
+          {
+            "node": "Log Email 2",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Error Handler",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Email 2": {
+      "main": [
+        [
+          {
+            "node": "Update Email2 Sent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Email2 Sent": {
+      "main": [
+        [
+          {
+            "node": "Wait After Email 2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait After Email 2": {
+      "main": [
+        [
+          {
+            "node": "Check Reply After Email 2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Reply After Email 2": {
+      "main": [
+        [
+          {
+            "node": "Analyze Reply 2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Analyze Reply 2": {
+      "main": [
+        [
+          {
+            "node": "Reply After Email 2?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reply After Email 2?": {
+      "main": [
+        [
+          {
+            "node": "Mark Replied After Email 2",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send Email 3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Email 3": {
+      "main": [
+        [
+          {
+            "node": "Log Email 3",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Error Handler",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Email 3": {
+      "main": [
+        [
+          {
+            "node": "Mark Completed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Error Handler": {
+      "main": [
+        [
+          {
+            "node": "Log Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "34014d823cc96c843a4cba45acc5da24d7194e3e846a87509d877eddbfdc86d0"
+  }
+}
